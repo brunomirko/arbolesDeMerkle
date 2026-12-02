@@ -1,0 +1,14 @@
+enunciado_tp_MerkleTree.pdf
+enunciado_tp_MerkleTree.txt
+
+merkle
+merkle.exe
+*.o
+
+vgcore.*
+*.log
+*~
+
+*.cbp
+*.depend
+*.layout
