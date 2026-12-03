@@ -69,23 +69,54 @@ MerkleTree *merkle_tree_create(char **data, size_t count) {
         tree->levels[0][i] = new_node(h);
     }
 
-    if (count == 1) tree->root = tree->levels[0][0];
-    else tree->root = NULL;
+    // Subir niveles O(count x L)
+    MerkleNode **actual = tree->levels[0];
+    size_t tam_actual = tree->level_sizes[0];
+    size_t num_niveles = 1;
 
-    // --- Paso 2: subir nivel por nivel (B.2 líneas 28-53) ---
-    // MIENTRAS nivel_actual tenga > 1 nodo:
-    //   siguiente_nivel = []
-    //   mientras i < tam:
-    //     left = actual[i]
-    //     si hay siguiente: right = actual[i+1]
-    //     sino: right = new_node(COPIA del hash de left)   ← trampa 3
-    //     concatenado = left->hash + right->hash  (malloc para strlen+strlen+1)
-    //     padre = new_node(hash_data(concatenado))  ← ¿y quién libera concatenado?
-    //     padre->left = right... (los dos)
-    //     agregar padre; i += 2
-    //   agregar siguiente_nivel a levels (¿realloc?)
-    //
-    // --- Final: root, levels, height = num_niveles - 1, num_leaves, level_sizes ---
+    while (tam_actual > 1) {
+        MerkleNode **siguiente = malloc(sizeof(MerkleNode *) * ((tam_actual + 1) / 2));
+        size_t tam_sig = 0;
+
+        for (size_t i = 0; i < tam_actual; i += 2) {
+            MerkleNode *left = actual[i];
+            MerkleNode *right;
+
+            if (i + 1 < tam_actual) {
+                right = actual[i + 1];
+            } else {
+                // nodo impar uso variable auxiliar
+                char *copia = malloc(strlen(left->hash) + 1);
+                strcpy(copia, left->hash);
+                right = new_node(copia);
+            }
+
+            // nodoizq + nododer
+            char *concat = malloc(strlen(left->hash) + strlen(right->hash) + 1);
+            strcpy(concat, left->hash);
+            strcat(concat, right->hash);
+
+            MerkleNode *padre = new_node(hash_data(concat));
+            free(concat);
+
+            padre->left = left;
+            padre->right = right;
+            siguiente[tam_sig] = padre;
+            tam_sig++;
+        }
+
+        tree->levels = realloc(tree->levels, sizeof(MerkleNode **) * (num_niveles + 1));
+        tree->levels[num_niveles] = siguiente;
+        tree->level_sizes = realloc(tree->level_sizes, sizeof(size_t) * (num_niveles + 1));
+        tree->level_sizes[num_niveles] = tam_sig;
+
+        actual = siguiente;
+        tam_actual = tam_sig;
+        num_niveles++;
+    }
+
+    tree->height = num_niveles - 1;
+    tree->root = actual[0];
 
     return tree;
 }
