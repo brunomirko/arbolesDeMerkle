@@ -105,9 +105,21 @@ MerkleTree *merkle_tree_create(char **data, size_t count) {
             tam_sig++;
         }
 
-        tree->levels = realloc(tree->levels, sizeof(MerkleNode **) * (num_niveles + 1));
+        MerkleNode ***tmp_levels = realloc(tree->levels, sizeof(MerkleNode **) * (num_niveles + 1));
+        if (tmp_levels == NULL) {
+            fprintf(stderr, "Error: sin memoria para levels\n");
+            free(siguiente);
+            exit(EXIT_FAILURE);
+        }
+        tree->levels = tmp_levels;
         tree->levels[num_niveles] = siguiente;
-        tree->level_sizes = realloc(tree->level_sizes, sizeof(size_t) * (num_niveles + 1));
+
+        size_t *tmp_sizes = realloc(tree->level_sizes, sizeof(size_t) * (num_niveles + 1));
+        if (tmp_sizes == NULL) {
+            fprintf(stderr, "Error: sin memoria para level_sizes\n");
+            exit(EXIT_FAILURE);
+        }
+        tree->level_sizes = tmp_sizes;
         tree->level_sizes[num_niveles] = tam_sig;
 
         actual = siguiente;
