@@ -5,5 +5,23 @@ int main(void) {
     MerkleTree *t5 = merkle_tree_create(d5, 5);
     printf("5 hoja: %s\n", merkle_tree_get_root(t5));
     printf("NULL   : %p\n", (void *) merkle_tree_get_root(NULL));
+
+    char *d3[] = { "a", "b", "c" };
+    MerkleTree *t3 = merkle_tree_create(d3, 3);
+
+    for (size_t idx = 0; idx < 3; idx++) {
+        MerkleProof *p = merkle_tree_get_proof(t3, idx);
+        printf("idx %zu (length=%zu): ", idx, p->length);
+        for (size_t i = 0; i < p->length; i++)
+            printf("[%s, is_left=%d] ", p->steps[i].hash, p->steps[i].is_left);
+        printf("\n");
+    }
+
+    char *d1[] = { "hola" };
+    MerkleTree *t1 = merkle_tree_create(d1, 1);
+
+    printf("fuera de rango: %p\n", (void *) merkle_tree_get_proof(t3, 3));
+    printf("1 hoja length: %zu\n", merkle_tree_get_proof(t1, 0)->length);
+
     return 0;
 }

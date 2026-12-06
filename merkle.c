@@ -140,6 +140,44 @@ char *merkle_tree_get_root(MerkleTree *tree) {
     return tree->root->hash;
 }
 
+// O(log n) un paso por nivel height aprox. es log2 de las hojas y cada paso O(1)
+MerkleProof *merkle_tree_get_proof(MerkleTree *tree, size_t index) {
+    if (tree == NULL) return NULL;
+    if (index >= tree->num_leaves) return NULL;
+
+    MerkleProof *proof = malloc(sizeof(MerkleProof));
+    proof->length = tree->height;
+    proof->steps = NULL;
+    if (tree->height > 0)
+        proof->steps = malloc(sizeof(ProofStep) * tree->height);
+
+    size_t idx = index;
+    for (size_t nivel = 0; nivel < tree->height; nivel++) {
+        MerkleNode **nodos = tree->levels[nivel];
+        size_t tam = tree->level_sizes[nivel];
+        char *hash_hermano;
+        int es_izquierda;
+
+        if (idx % 2 == 0) {
+            if (idx + 1 < tam)                  // izquierdo
+                hash_hermano = nodos[idx+1]->hash;
+            else
+                hash_hermano = nodos[idx]->hash;  // último impar nosotros mismos
+            es_izquierda = 0;
+        } else {                                   // derecho
+            hash_hermano = nodos[idx-1]->hash;
+            es_izquierda = 1;
+        }
+
+        // uso una copia para usar sus hashes
+        proof->steps[nivel].hash = malloc(strlen(hash_hermano) + 1);
+        strcpy(proof->steps[nivel].hash, hash_hermano);
+        proof->steps[nivel].is_left = es_izquierda;
+
+        idx /= 2;                          // subo al padre
+    }
+    return proof;
+}
 
 
 
