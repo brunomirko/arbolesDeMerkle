@@ -132,3 +132,14 @@ MerkleTree *merkle_tree_create(char **data, size_t count) {
 
     return tree;
 }
+
+// Devuelve el hash de la raíz (NO liberar)
+// O(1)
+char *merkle_tree_get_root(MerkleTree *tree) {
+    if (tree == NULL || tree->root == NULL) return NULL;
+    return tree->root->hash;
+}
+
+
+
+
