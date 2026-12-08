@@ -133,14 +133,14 @@ MerkleTree *merkle_tree_create(char **data, size_t count) {
     return tree;
 }
 
-// Devuelve el hash de la raíz (NO liberar)
+// Devuelve el hash de la raíz (no liberar)
 // O(1)
 char *merkle_tree_get_root(MerkleTree *tree) {
     if (tree == NULL || tree->root == NULL) return NULL;
     return tree->root->hash;
 }
 
-// O(log n) un paso por nivel height aprox. es log2 de las hojas y cada paso O(1)
+// O(log n) height aprox. es log2 de las hojas y cada paso O(1)
 MerkleProof *merkle_tree_get_proof(MerkleTree *tree, size_t index) {
     if (tree == NULL) return NULL;
     if (index >= tree->num_leaves) return NULL;
@@ -177,6 +177,39 @@ MerkleProof *merkle_tree_get_proof(MerkleTree *tree, size_t index) {
         idx /= 2;                          // subo al padre
     }
     return proof;
+}
+
+
+// Con la hoja arma la raíz y la compara con la original
+// O(log n) — height pasos, cada uno con trabajo fijo (~32 chars)
+bool verify_proof(const char *leaf_hash, MerkleProof *proof, const char *root) {
+    if (leaf_hash == NULL || proof == NULL || root == NULL) return false;
+
+    char *actual = malloc(strlen(leaf_hash) + 1);
+    strcpy(actual, leaf_hash);
+
+    for (size_t i = 0; i < proof->length; i++) {
+        char *concat = malloc(strlen(actual) + strlen(proof->steps[i].hash) + 1);
+
+        if (proof->steps[i].is_left) {
+            // izquierda
+            strcpy(concat, proof->steps[i].hash);
+            strcat(concat, actual);
+        } else {
+            // derecha
+            strcpy(concat, actual);
+            strcat(concat, proof->steps[i].hash);
+        }
+
+        char *nuevo = hash_data(concat);
+        free(concat);
+        free(actual);
+        actual = nuevo;
+    }
+
+    bool ok = (strcmp(actual, root) == 0);
+    free(actual);
+    return ok;
 }
 
 

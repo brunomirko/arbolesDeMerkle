@@ -23,5 +23,11 @@ int main(void) {
     printf("fuera de rango: %p\n", (void *) merkle_tree_get_proof(t3, 3));
     printf("1 hoja length: %zu\n", merkle_tree_get_proof(t1, 0)->length);
 
+    MerkleProof *p2 = merkle_tree_get_proof(t3, 2);
+    printf("correcta  : %d\n", verify_proof(t3->levels[0][2]->hash, p2, merkle_tree_get_root(t3)));
+    printf("hoja ajena: %d\n", verify_proof(t3->levels[0][0]->hash, p2, merkle_tree_get_root(t3)));
+    printf("raiz falsa: %d\n", verify_proof(t3->levels[0][2]->hash, p2, "0000000000000000"));
+    printf("NULL      : %d\n", verify_proof(NULL, p2, merkle_tree_get_root(t3)));
+
     return 0;
 }
