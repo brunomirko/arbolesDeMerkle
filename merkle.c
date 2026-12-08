@@ -181,7 +181,7 @@ MerkleProof *merkle_tree_get_proof(MerkleTree *tree, size_t index) {
 
 
 // Con la hoja arma la raíz y la compara con la original
-// O(log n) — height pasos, cada uno con trabajo fijo (~32 chars)
+// O(log n) — height pasos. Cada paso procesa siempre 32 caracteres, sin importar cuántas hojas haya
 bool verify_proof(const char *leaf_hash, MerkleProof *proof, const char *root) {
     if (leaf_hash == NULL || proof == NULL || root == NULL) return false;
 
@@ -213,4 +213,37 @@ bool verify_proof(const char *leaf_hash, MerkleProof *proof, const char *root) {
 }
 
 
+// Liberación de los nodos con algoritmo post-order
+// O(n)
+static void free_nodos(MerkleNode *nodo) {
+    if (nodo == NULL) return;
+    free_nodos(nodo->left);
+    free_nodos(nodo->right);
+    free(nodo->hash);
+    free(nodo);
+}
+
+// O(n)
+void merkle_tree_free(MerkleTree *tree) {
+    if (tree == NULL) return;
+
+    free_nodos(tree->root);
+
+    for (size_t i = 0; i <= tree->height; i++)
+        free(tree->levels[i]);
+
+    free(tree->levels);
+    free(tree->level_sizes);
+    free(tree);
+}
+
+// Libera la prueba y sus hashes
+// O(log n) un paso por nivel
+void merkle_proof_free(MerkleProof *proof) {
+    if (proof == NULL) return;
+    for (size_t i = 0; i < proof->length; i++)
+        free(proof->steps[i].hash);
+    free(proof->steps);
+    free(proof);
+}
 
