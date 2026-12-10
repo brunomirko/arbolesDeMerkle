@@ -133,11 +133,14 @@ MerkleTree *merkle_tree_create(char **data, size_t count) {
     return tree;
 }
 
-// Devuelve el hash de la raíz (no liberar)
+// Devuelve una copia del hash de la raíz, el que la llama la libera
 // O(1)
 char *merkle_tree_get_root(MerkleTree *tree) {
     if (tree == NULL || tree->root == NULL) return NULL;
-    return tree->root->hash;
+    char *copia = malloc(strlen(tree->root->hash) + 1);
+    if (copia == NULL) return NULL;
+    strcpy(copia, tree->root->hash);
+    return copia;
 }
 
 // O(log n) height aprox. es log2 de las hojas y cada paso O(1)
