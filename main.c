@@ -27,6 +27,10 @@ int main(void) {
     printf("=== Demostracion ===\n");
     printf("vacia : %s\n", merkle_tree_get_root(t0));
     printf("1 hoja: %s\n", merkle_tree_get_root(t1));
+    printf("2 hojas: %s\n", merkle_tree_get_root(t2));
+    printf("3 hojas: %s\n", merkle_tree_get_root(t3));
+    printf("4 hojas: %s\n", merkle_tree_get_root(t4));
+    printf("5 hojas: %s\n", merkle_tree_get_root(t5));
 
     printf("\n=== Bateria de pruebas ===\n");
 
