@@ -72,7 +72,7 @@ int main(void) {
 
     // verify: == true o == false
     char *raiz3 = merkle_tree_get_root(t3);
-    check("verify positivo", verify_proof(t3->levels[0][2]->hash, p2, raiz3) == true);
+    check("verify positivo (B.6)", verify_proof(t3->levels[0][2]->hash, p2, raiz3) == true);
     check("verify hoja ajena -> false", verify_proof(t3->levels[0][0]->hash, p2, raiz3) == false);
     check("verify raiz alterada -> false", verify_proof(t3->levels[0][2]->hash, p2, "0000000000000000") == false);
     check("verify NULL -> false", verify_proof(NULL, p2, raiz3) == false);
